@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useProfiles } from './hooks/useProfiles';
 import { useTheme } from './hooks/useTheme';
 import { calcResult } from './lib/calc';
@@ -6,6 +6,7 @@ import type { Profile } from './types';
 import { ProfileSidebar } from './components/ProfileSidebar';
 import { ProfileTopBar } from './components/ProfileTopBar';
 import { CalculatorPanel } from './components/CalculatorPanel';
+import type { RenameFocusTarget } from './components/profileBar';
 
 export default function App() {
   const {
@@ -25,17 +26,84 @@ export default function App() {
 
   // Draft lives here so the tab bar can also show the active profile's preview (y').
   const [draft, setDraft] = useState('');
+  const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [renameFocusTarget, setRenameFocusTarget] =
+    useState<RenameFocusTarget | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const editingProfileIdRef = useRef<string | null>(null);
   const focusInput = () => {
     // Focus after the state switch so we grab the currently mounted input.
-    requestAnimationFrame(() => inputRef.current?.focus());
+    requestAnimationFrame(() => {
+      if (!editingProfileIdRef.current) {
+        inputRef.current?.focus();
+      }
+    });
+  };
+
+  const commitRename = useCallback(() => {
+    if (!editingProfileIdRef.current) return;
+    renameProfile(editingProfileIdRef.current, renameDraft);
+    editingProfileIdRef.current = null;
+    setEditingProfileId(null);
+    setRenameFocusTarget(null);
+  }, [renameDraft, renameProfile]);
+
+  const cancelRename = useCallback(() => {
+    editingProfileIdRef.current = null;
+    setEditingProfileId(null);
+    setRenameDraft('');
+    setRenameFocusTarget(null);
+  }, []);
+
+  const startRename = useCallback(
+    (id: string, target: RenameFocusTarget) => {
+      const profile = profiles.find((p) => p.id === id);
+      if (!profile) return;
+      editingProfileIdRef.current = id;
+      setEditingProfileId(id);
+      setRenameDraft(profile.name);
+      setRenameFocusTarget(target);
+      selectProfile(id);
+    },
+    [profiles, selectProfile],
+  );
+
+  const handleRenameBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const nextTarget = e.relatedTarget as HTMLElement | null;
+    if (
+      nextTarget?.dataset.profileNameEditor === editingProfileIdRef.current
+    ) {
+      return;
+    }
+    commitRename();
+  };
+
+  const renameControls = {
+    editingProfileId,
+    renameDraft,
+    renameFocusTarget,
+    onStartRename: startRename,
+    onRenameDraftChange: setRenameDraft,
+    onCommitRename: commitRename,
+    onCancelRename: cancelRename,
+    onRenameBlur: handleRenameBlur,
   };
 
   // Clear the draft whenever the active profile changes.
   useEffect(() => {
     setDraft('');
   }, [activeId]);
+
+  useEffect(() => {
+    if (
+      editingProfileId !== null &&
+      !profiles.some((profile) => profile.id === editingProfileId)
+    ) {
+      cancelRename();
+    }
+  }, [cancelRename, editingProfileId, profiles]);
 
   const draftNum = draft === '' ? null : Number.parseInt(draft, 10);
   // Empty or 0 -> show committed y; otherwise preview y' (storage + input).
@@ -86,10 +154,10 @@ export default function App() {
     resultFor,
     isPreviewing,
     onSelect: handleSelect,
-    onRename: renameProfile,
     onRemove: removeProfile,
     onAdd: handleAdd,
     onResetAll: handleResetAll,
+    ...renameControls,
   };
 
   return (
@@ -110,6 +178,7 @@ export default function App() {
           onReset={handleReset}
           theme={theme}
           onToggleTheme={toggleTheme}
+          {...renameControls}
         />
       )}
     </div>

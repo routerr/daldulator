@@ -35,3 +35,29 @@ Object.defineProperty(globalThis, 'localStorage', {
   writable: true,
   configurable: true,
 });
+
+Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+  value: () => {},
+  writable: true,
+  configurable: true,
+});
+
+class TestResizeObserver implements ResizeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+
+Object.defineProperty(globalThis, 'ResizeObserver', {
+  value: TestResizeObserver,
+  writable: true,
+  configurable: true,
+});
+
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value: () => ({
+    measureText: (text: string) => ({ width: text.length * 50 }),
+  }),
+  writable: true,
+  configurable: true,
+});

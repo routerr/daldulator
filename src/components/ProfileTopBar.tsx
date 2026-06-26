@@ -13,10 +13,17 @@ export function ProfileTopBar({
   resultFor,
   isPreviewing,
   onSelect,
-  onRename,
   onRemove,
   onAdd,
   onResetAll,
+  editingProfileId,
+  renameDraft,
+  renameFocusTarget,
+  onStartRename,
+  onRenameDraftChange,
+  onCommitRename,
+  onCancelRename,
+  onRenameBlur,
   className = '',
 }: ProfileBarProps) {
   const { ref, canScrollLeft, canScrollRight, scrollByDir } =
@@ -55,8 +62,15 @@ export function ProfileTopBar({
               isPreview={isActive && isPreviewing}
               orientation="horizontal"
               onSelect={onSelect}
-              onRename={onRename}
               onRemove={onRemove}
+              editingProfileId={editingProfileId}
+              renameDraft={renameDraft}
+              renameFocusTarget={renameFocusTarget}
+              onStartRename={onStartRename}
+              onRenameDraftChange={onRenameDraftChange}
+              onCommitRename={onCommitRename}
+              onCancelRename={onCancelRename}
+              onRenameBlur={onRenameBlur}
             />
           );
         })}

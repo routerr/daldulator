@@ -1,7 +1,21 @@
+import type { FocusEvent } from 'react';
 import type { Profile } from '../types';
 
+export type RenameFocusTarget = 'horizontal' | 'vertical' | 'panel';
+
+export interface ProfileRenameControls {
+  editingProfileId: string | null;
+  renameDraft: string;
+  renameFocusTarget: RenameFocusTarget | null;
+  onStartRename: (id: string, target: RenameFocusTarget) => void;
+  onRenameDraftChange: (next: string) => void;
+  onCommitRename: () => void;
+  onCancelRename: () => void;
+  onRenameBlur: (event: FocusEvent<HTMLInputElement>) => void;
+}
+
 /** Shared props for both profile-bar layouts (sidebar and mobile top bar). */
-export interface ProfileBarProps {
+export interface ProfileBarProps extends ProfileRenameControls {
   profiles: Profile[];
   activeId: string;
   /** Result (y or live preview y') to show for a given profile. */
@@ -9,7 +23,6 @@ export interface ProfileBarProps {
   /** Whether the active profile is currently showing a preview value. */
   isPreviewing: boolean;
   onSelect: (id: string) => void;
-  onRename: (id: string, name: string) => void;
   onRemove: (id: string) => void;
   onAdd: () => void;
   /** Remove every profile and return the app to its initial default state. */

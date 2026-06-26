@@ -11,10 +11,17 @@ export function ProfileSidebar({
   resultFor,
   isPreviewing,
   onSelect,
-  onRename,
   onRemove,
   onAdd,
   onResetAll,
+  editingProfileId,
+  renameDraft,
+  renameFocusTarget,
+  onStartRename,
+  onRenameDraftChange,
+  onCommitRename,
+  onCancelRename,
+  onRenameBlur,
   className = '',
 }: ProfileBarProps) {
   return (
@@ -33,8 +40,15 @@ export function ProfileSidebar({
               isPreview={isActive && isPreviewing}
               orientation="vertical"
               onSelect={onSelect}
-              onRename={onRename}
               onRemove={onRemove}
+              editingProfileId={editingProfileId}
+              renameDraft={renameDraft}
+              renameFocusTarget={renameFocusTarget}
+              onStartRename={onStartRename}
+              onRenameDraftChange={onRenameDraftChange}
+              onCommitRename={onCommitRename}
+              onCancelRename={onCancelRename}
+              onRenameBlur={onRenameBlur}
             />
           );
         })}

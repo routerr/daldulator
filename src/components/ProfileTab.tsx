@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Profile } from '../types';
+import type { ProfileRenameControls } from './profileBar';
 
 type Orientation = 'horizontal' | 'vertical';
 
-interface ProfileTabProps {
+interface ProfileTabProps extends ProfileRenameControls {
   profile: Profile;
   isActive: boolean;
   /** Result to show next to the name (committed y, or live preview y'). */
@@ -13,7 +14,6 @@ interface ProfileTabProps {
   /** Layout: 'vertical' for the sidebar, 'horizontal' for the mobile top bar. */
   orientation: Orientation;
   onSelect: (id: string) => void;
-  onRename: (id: string, name: string) => void;
   onRemove: (id: string) => void;
 }
 
@@ -30,22 +30,28 @@ export function ProfileTab({
   isPreview,
   orientation,
   onSelect,
-  onRename,
   onRemove,
+  editingProfileId,
+  renameDraft,
+  renameFocusTarget,
+  onStartRename,
+  onRenameDraftChange,
+  onCommitRename,
+  onCancelRename,
+  onRenameBlur,
 }: ProfileTabProps) {
-  const [editing, setEditing] = useState(false);
-  const [draftName, setDraftName] = useState(profile.name);
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const isHorizontal = orientation === 'horizontal';
+  const editing = editingProfileId === profile.id;
 
   useEffect(() => {
-    if (editing) {
+    if (editing && renameFocusTarget === orientation) {
       inputRef.current?.focus();
       inputRef.current?.select();
     }
-  }, [editing]);
+  }, [editing, orientation, renameFocusTarget]);
 
   // Keep the active tab visible inside its scrolling container.
   useEffect(() => {
@@ -54,28 +60,13 @@ export function ProfileTab({
     }
   }, [isActive, editing]);
 
-  const startEditing = () => {
-    setDraftName(profile.name);
-    setEditing(true);
-  };
-
-  const commitName = () => {
-    onRename(profile.id, draftName); // Hook restores the original name when blank
-    setEditing(false);
-  };
-
-  const cancelEditing = () => {
-    setDraftName(profile.name);
-    setEditing(false);
-  };
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      commitName();
+      onCommitRename();
     } else if (e.key === 'Escape') {
       e.preventDefault();
-      cancelEditing();
+      onCancelRename();
     }
   };
 
@@ -92,10 +83,11 @@ export function ProfileTab({
       <div ref={rootRef} className={`${base} border-blue bg-ground`}>
         <input
           ref={inputRef}
-          value={draftName}
-          size={isHorizontal ? Math.max(draftName.length + 1, 4) : undefined}
-          onChange={(e) => setDraftName(e.target.value)}
-          onBlur={commitName}
+          value={renameDraft}
+          size={isHorizontal ? Math.max(renameDraft.length + 1, 4) : undefined}
+          data-profile-name-editor={profile.id}
+          onChange={(e) => onRenameDraftChange(e.target.value)}
+          onBlur={onRenameBlur}
           onKeyDown={handleKeyDown}
           className={`bg-transparent text-sm text-text outline-none ${
             isHorizontal ? '' : 'w-full'
@@ -119,11 +111,18 @@ export function ProfileTab({
       aria-selected={isActive}
       tabIndex={0}
       onClick={() => onSelect(profile.id)}
-      onDoubleClick={startEditing}
+      onDoubleClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onStartRename(profile.id, orientation);
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onSelect(profile.id);
+        } else if (e.key === 'F2') {
+          e.preventDefault();
+          onStartRename(profile.id, orientation);
         }
       }}
       className={`${base} ${activeCls}`}
