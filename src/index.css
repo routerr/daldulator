@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+
+/*
+ * Theme tokens. `@theme inline` makes the Tailwind color utilities reference the
+ * raw `--ctp-*` custom properties directly, so reassigning those under a
+ * `data-theme` scope re-themes everything at runtime (they inherit normally).
+ *
+ * Mocha is the default (dark); Latte overrides the same raw vars for light.
+ * The background token is named `ground` (not `base`) to avoid colliding with
+ * Tailwind's built-in `text-base` font-size utility.
+ */
+@theme inline {
+  --color-ground: var(--ctp-ground);
+  --color-surface: var(--ctp-surface);
+  --color-surface1: var(--ctp-surface1);
+  --color-overlay: var(--ctp-overlay);
+  --color-text: var(--ctp-text);
+  --color-subtext: var(--ctp-subtext);
+  --color-blue: var(--ctp-blue);
+  --color-green: var(--ctp-green);
+  --color-maroon: var(--ctp-maroon);
+}
+
+/* Catppuccin Mocha (default / dark) */
+:root {
+  color-scheme: dark; /* declare scheme so the browser doesn't auto-darken */
+  --ctp-ground: #1e1e2e; /* base — app / right panel */
+  --ctp-surface: #313244; /* surface0 — sidebar, inputs */
+  --ctp-surface1: #45475a; /* surface1 — subtle hovers */
+  --ctp-overlay: #6c7086; /* overlay0 — placeholder / faint */
+  --ctp-text: #cdd6f4; /* main text */
+  --ctp-subtext: #a6adc8; /* muted text */
+  --ctp-blue: #89b4fa; /* accent */
+  --ctp-green: #a6e3a1;
+  --ctp-maroon: #eba0ac;
+}
+
+/* Catppuccin Latte (light) */
+:root[data-theme='latte'] {
+  color-scheme: light;
+  --ctp-ground: #eff1f5;
+  --ctp-surface: #ccd0da;
+  --ctp-surface1: #bcc0cc;
+  --ctp-overlay: #9ca0b0;
+  --ctp-text: #4c4f69;
+  --ctp-subtext: #6c6f85;
+  --ctp-blue: #1e66f5;
+  --ctp-green: #40a02b;
+  --ctp-maroon: #e64553;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ctp-ground);
+  color: var(--ctp-text);
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, 'Noto Sans TC', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hide the default number-input spinners (we use a controlled string, no spinner needed). */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Hide the scrollbar on the horizontal tab strip while keeping it scrollable. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
