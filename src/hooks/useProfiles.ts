@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Profile } from '../types';
+import { DEFAULT_FORMULA, type FormulaConfig, isValidFormulaConfig } from '../lib/calc';
 import { nameForIndex, nextDefaultName } from '../lib/naming';
 import { loadProfiles, saveProfiles } from '../lib/storage';
 
@@ -11,9 +12,9 @@ function makeId(): string {
   return `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
 }
 
-/** Create a brand-new profile with the given name (storage starts at 0). */
+/** Create a brand-new profile with the given name (storage starts at 0, default formula). */
 function createProfile(name: string): Profile {
-  return { id: makeId(), name, storage: 0 };
+  return { id: makeId(), name, storage: 0, formula: { ...DEFAULT_FORMULA } };
 }
 
 /** Create a new profile carrying the "next default name" derived from existing profiles. */
@@ -35,6 +36,7 @@ export interface UseProfiles {
   renameProfile: (id: string, name: string) => void;
   removeProfile: (id: string) => void;
   commitToActive: (amount: number) => void;
+  updateFormula: (id: string, formula: FormulaConfig) => void;
   resetActive: () => void;
   resetAll: () => void;
 }
@@ -119,6 +121,13 @@ export function useProfiles(): UseProfiles {
     [activeId],
   );
 
+  const updateFormula = useCallback((id: string, formula: FormulaConfig) => {
+    if (!isValidFormulaConfig(formula)) return; // Ignore invalid configs (keep the last valid).
+    setProfiles((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, formula: { ...formula } } : p)),
+    );
+  }, []);
+
   const resetActive = useCallback(() => {
     setProfiles((prev) =>
       prev.map((p) => (p.id === activeId ? { ...p, storage: 0 } : p)),
@@ -141,6 +150,7 @@ export function useProfiles(): UseProfiles {
     renameProfile,
     removeProfile,
     commitToActive,
+    updateFormula,
     resetActive,
     resetAll,
   };

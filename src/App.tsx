@@ -18,6 +18,7 @@ export default function App() {
     renameProfile,
     removeProfile,
     commitToActive,
+    updateFormula,
     resetActive,
     resetAll,
   } = useProfiles();
@@ -112,9 +113,9 @@ export default function App() {
   // Per-profile result: only the active profile reflects the live preview.
   const resultFor = (profile: Profile): number => {
     if (profile.id === activeId && isPreviewing) {
-      return calcResult(profile.storage + (draftNum ?? 0));
+      return calcResult(profile.storage + (draftNum ?? 0), profile.formula);
     }
-    return calcResult(profile.storage);
+    return calcResult(profile.storage, profile.formula);
   };
 
   const handleSelect = (id: string) => {
@@ -176,6 +177,7 @@ export default function App() {
           displayValue={resultFor(activeProfile)}
           onCommit={handleCommit}
           onReset={handleReset}
+          onFormulaChange={updateFormula}
           theme={theme}
           onToggleTheme={toggleTheme}
           {...renameControls}

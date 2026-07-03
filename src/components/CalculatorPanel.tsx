@@ -4,7 +4,9 @@ import type { Theme } from '../hooks/useTheme';
 import { ResultDisplay } from './ResultDisplay';
 import { NumberInputRow } from './NumberInputRow';
 import { ThemeToggle } from './ThemeToggle';
+import { FormulaSettings } from './FormulaSettings';
 import type { ProfileRenameControls } from './profileBar';
+import type { FormulaConfig } from '../lib/calc';
 
 interface CalculatorPanelProps extends ProfileRenameControls {
   profile: Profile;
@@ -15,6 +17,7 @@ interface CalculatorPanelProps extends ProfileRenameControls {
   displayValue: number;
   onCommit: () => void;
   onReset: () => void;
+  onFormulaChange: (id: string, formula: FormulaConfig) => void;
   theme: Theme;
   onToggleTheme: () => void;
 }
@@ -29,6 +32,7 @@ export function CalculatorPanel({
   displayValue,
   onCommit,
   onReset,
+  onFormulaChange,
   theme,
   onToggleTheme,
   editingProfileId,
@@ -83,7 +87,13 @@ export function CalculatorPanel({
             {profile.name}
           </h2>
         )}
-        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        <div className="flex items-center gap-1">
+          <FormulaSettings
+            formula={profile.formula}
+            onChange={(next) => onFormulaChange(profile.id, next)}
+          />
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center px-4 sm:px-8">
